@@ -235,8 +235,32 @@ export default function UltronHomePage() {
 
       try {
         const relevant = selectRelevantMemories(memories, text, 20);
+        const now = new Date();
         const timeZone =
           Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
+        const localDate = new Intl.DateTimeFormat("en-CA", {
+          timeZone,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(now);
+        const localDay = new Intl.DateTimeFormat("en-US", {
+          timeZone,
+          weekday: "long",
+        }).format(now);
+        const localTime = new Intl.DateTimeFormat("en-IN", {
+          timeZone,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        }).format(now);
+        const localDateTime = `${localDay}, ${new Intl.DateTimeFormat("en-IN", {
+          timeZone,
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }).format(now)} at ${localTime}`;
 
         const res = await fetch("/api/chat", {
           method: "POST",
@@ -249,7 +273,11 @@ export default function UltronHomePage() {
             })),
             memories: relevant,
             timeZone,
-            nowIso: new Date().toISOString(),
+            localDate,
+            localDay,
+            localTime,
+            localDateTime,
+            nowIso: now.toISOString(),
           }),
         });
 

@@ -27,6 +27,10 @@ export async function POST(req: NextRequest) {
       history?: Array<{ role: "user" | "assistant"; text: string }>;
       memories?: MemoryItem[];
       timeZone?: string;
+      localDate?: string;
+      localDay?: string;
+      localTime?: string;
+      localDateTime?: string;
       nowIso?: string;
     };
 
@@ -36,7 +40,42 @@ export async function POST(req: NextRequest) {
     }
 
     const timeZone = body.timeZone || "Asia/Kolkata";
-    const nowIso = body.nowIso || new Date().toISOString();
+    const nowDate = body.nowIso ? new Date(body.nowIso) : new Date();
+    const safeNow = Number.isNaN(nowDate.getTime()) ? new Date() : nowDate;
+    const nowIso = safeNow.toISOString();
+
+    const localDate =
+      body.localDate ||
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(safeNow);
+    const localDay =
+      body.localDay ||
+      new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        weekday: "long",
+      }).format(safeNow);
+    const localTime =
+      body.localTime ||
+      new Intl.DateTimeFormat("en-IN", {
+        timeZone,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      }).format(safeNow);
+    const localDateTime =
+      body.localDateTime ||
+      `${localDay}, ${new Intl.DateTimeFormat("en-IN", {
+        timeZone,
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(safeNow)} at ${localTime}`;
+
     const memories = selectRelevantMemories(body.memories ?? [], message, 20);
     const history = Array.isArray(body.history) ? body.history : [];
 
@@ -45,6 +84,10 @@ export async function POST(req: NextRequest) {
       history,
       memories,
       timeZone,
+      localDate,
+      localDay,
+      localTime,
+      localDateTime,
       nowIso,
     });
 

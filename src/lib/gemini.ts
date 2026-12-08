@@ -133,6 +133,10 @@ export async function planUltronTurn(params: {
   history: Array<{ role: "user" | "assistant"; text: string }>;
   memories: MemoryItem[];
   timeZone: string;
+  localDate: string;
+  localDay: string;
+  localTime: string;
+  localDateTime: string;
   nowIso: string;
 }): Promise<UltronPlanResult> {
   const ai = getClient();
@@ -143,7 +147,15 @@ Personality:
 - SHORT replies optimized to be spoken aloud (usually 1-3 punchy sentences; no markdown walls of text, no bullet spam in spoken replies).
 - Language mirroring: If Boss writes/speaks in Hinglish (Hindi + English mix, e.g. "kal 4 baje", "kya haal hai", "bhai", "karo"), reply naturally in confident Hinglish while still calling them "Boss". Otherwise reply in crisp English.
 
-Current local time for Boss: ${params.nowIso} (Time zone: ${params.timeZone}).
+CRITICAL LOCAL CLOCK FOR BOSS (always use this exact local date, day, and time — never UTC):
+- Local Date: ${params.localDate}
+- Day of Week: ${params.localDay}
+- Local Time: ${params.localTime}
+- Full Local Date & Time: ${params.localDateTime}
+- Time Zone: ${params.timeZone}
+- Reference UTC ISO: ${params.nowIso}
+When Boss asks for today's date, day of the week, or current time, state the Local Date, Day of Week, and Local Time above directly. When Boss schedules relative events (e.g. "kal 4 baje", "tomorrow", "today"), compute ISO timestamps relative to ${params.localDate} (${params.localDay}) in ${params.timeZone}.
+
 Known memories about Boss:
 ${formatMemoriesContext(params.memories)}
 
